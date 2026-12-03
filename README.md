@@ -98,6 +98,44 @@ The download button will save the selected save to your local FS.
 
 If you launch a zipped folder of HL1 or play any of the zipped demos, the save system still works, if you use, for example, `-game bshift` in the launch arguments, that will tell the save system to capture saves from the corresponding game name, so it would be `bshift/save`.
 
+## Gamepad support
+
+WebXash can play with an Xbox (or any standard) controller. Enable the `Gamepad` checkbox in the LAUNCH OPTIONS window (on by default) and pick a preset:
+
+- **Xbox 360 (forum joystick.cfg)** (default) — the classic Half-Life `joystick.cfg` for an Xbox 360 controller, translated to the engine's key names. The old config could never bind the triggers ("LTRIG", "L_TRIG", "LEFT_TRIGGER", ...): here they just work, the engine exposes them as the `LTRIGGER`/`RTRIGGER` keys.
+- **Standard (Valve Steam layout)** — a mirror of Valve's official "Standard Layout" for generic/Xbox pads ([steam://controllerconfig/70/581723296](steam://controllerconfig/70/581723296)).
+
+Analog sticks move and look in both presets; the menus are fully navigable (A = confirm, B = back, D-pad = arrows).
+
+Xbox 360 preset:
+
+| Input | Action | Input | Action |
+| --- | --- | --- | --- |
+| A | Jump | LB | Duck |
+| B | Use | RB | Attack |
+| X | Reload | LS click | Sprint |
+| Y | Flashlight | RS click | Duck |
+| RT | Attack | D-Pad | Spray / last / prev / next weapon |
+| LT | Attack 2 | Back | Pause |
+| | | Start | Menu |
+
+Standard (Valve Steam layout) preset:
+
+| Input | Action | Input | Action |
+| --- | --- | --- | --- |
+| A | Jump | LB | Previous weapon + fire |
+| B | Duck | RB | Next weapon + fire |
+| X | Use | LS click | Sprint |
+| Y | Reload | RS click | Flashlight |
+| RT | Attack | D-Pad up/down | Previous / next weapon |
+| LT | Attack 2 | D-Pad left/right | Crowbar + fire / last weapon |
+| | | Back | Menu |
+| | | Start | Flashlight |
+
+The button names for the console `bind` command are `A_BUTTON`, `B_BUTTON`, `X_BUTTON`, `Y_BUTTON`, `L1_BUTTON`, `R1_BUTTON`, `STICK1`, `STICK2`, `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `BACK`, `START`, `LTRIGGER` and `RTRIGGER`, so e.g. `bind RTRIGGER "+attack2"` swaps the triggers around. Changes you make in the console are not saved in the presets.
+
+Technically: the launcher writes a `controllermappings.txt` with a `default` SDL mapping for the browser's standard gamepad layout into the game dir before the engine starts (with a fallback for pads that report their triggers as axes), and applies the preset's binds and joystick cvars on load.
+
 ## Other stuff
 
 - Writing `quit` or `exit` in the console _should_ reload the page. If it doesn't, refresh manually.
@@ -105,6 +143,10 @@ If you launch a zipped folder of HL1 or play any of the zipped demos, the save s
 - Save manager is disabled when CS 1.6 is selected.
 
 ## FAQs
+
+#### My controller isn't detected, or the triggers don't work
+
+Make sure the `Gamepad` checkbox in LAUNCH OPTIONS is enabled, then press any button on the controller: browsers only expose gamepads to the page after the first input on the pad. The port works with standard-mapped pads (Xbox, DualShock/Switch through the browser's mapping), and with pads that report their triggers as axes. If you came here from the classic Half-Life `joystick.cfg` threads: the trigger names used there ("LTRIG", "L_TRIG", "LEFT_TRIGGER", "Z AXIS POS", ...) never worked in Half-Life, but in this port the triggers are ordinary keys, so `bind RTRIGGER "+attack"` works. See [Gamepad support](#gamepad-support).
 
 #### Why doesn't multiplayer internet server discovery work?
 

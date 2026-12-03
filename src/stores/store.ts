@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 import { type SaveEntry } from '/@/services/save-manager.ts';
 import { DEFAULT_GAME_DIR } from '/@/services/save-manager.ts';
 import { GAME_SETTINGS } from '/@/services/xash-loader.ts';
+import { type GamepadPreset } from '/@/services/gamepad.ts';
 
 export const useXashStore = defineStore(
   'xash',
@@ -24,6 +25,8 @@ export const useXashStore = defineStore(
     const fullScreen = ref(false);
     const enableConsole = ref(true);
     const enableCheats = ref(false);
+    const gamepadEnabled = ref(true);
+    const gamepadPreset = ref<GamepadPreset>('xbox360');
 
     // Methods
 
@@ -97,6 +100,8 @@ export const useXashStore = defineStore(
       fullScreen,
       enableConsole,
       enableCheats,
+      gamepadEnabled,
+      gamepadPreset,
       // Computed
       selectedGame,
       customGameArg,
@@ -117,6 +122,8 @@ export const useXashStore = defineStore(
         'fullScreen',
         'enableConsole',
         'enableCheats',
+        'gamepadEnabled',
+        'gamepadPreset',
       ],
     },
   },
