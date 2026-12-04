@@ -29,6 +29,29 @@
           />
           Console
         </label>
+        <label for="gamepad">
+          <input
+            id="gamepad"
+            v-model="gamepadEnabled"
+            name="gamepad"
+            type="checkbox"
+          />
+          Gamepad
+        </label>
+        <select
+          v-if="gamepadEnabled"
+          v-model="gamepadPreset"
+          class="gamepad-preset"
+          aria-label="Gamepad preset"
+        >
+          <option
+            v-for="(preset, key) in GAMEPAD_PRESETS"
+            :key="key"
+            :value="key"
+          >
+            {{ preset.name }}
+          </option>
+        </select>
       </div>
       <input v-model="launchOptions" class="xash-launch-options" type="text" />
     </div>
@@ -37,10 +60,18 @@
 
 <script setup lang="ts">
   import { useXashStore } from '/@/stores/store';
+  import { GAMEPAD_PRESETS } from '/@/services/gamepad.ts';
   import { storeToRefs } from 'pinia';
 
   const store = useXashStore();
-  const { launchOptions, fullScreen, enableConsole, enableCheats } = storeToRefs(store);
+  const {
+    launchOptions,
+    fullScreen,
+    enableConsole,
+    enableCheats,
+    gamepadEnabled,
+    gamepadPreset,
+  } = storeToRefs(store);
 </script>
 
 <style scoped lang="scss">
@@ -56,5 +87,10 @@
     label {
       cursor: pointer;
     }
+  }
+
+  .gamepad-preset {
+    margin-left: 16px;
+    margin-top: 4px;
   }
 </style>

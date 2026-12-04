@@ -5,6 +5,10 @@ import type { ConsoleCallback, Enumify } from '/@/types.ts';
 import { unzipSync } from 'fflate';
 import { getZip } from '/@/utils/zip-helpers';
 import SaveManager from '/@/services/save-manager.ts';
+import {
+  applyGamepadPreset,
+  writeGamepadMapping,
+} from '/@/services/gamepad.ts';
 import { useXashStore } from '/@/stores/store.ts';
 import { delay } from '/@/utils/helpers.ts';
 import { DEFAULT_GAME_DIR } from '/@/services/save-manager.ts';
@@ -194,6 +198,10 @@ class XashLoader {
       onError: XashLoader.removeReloadListener,
       module: {
         arguments: options.launchArgs,
+        // Forward the engine console to the browser console so problems
+        // (e.g. "X is unbound." or missing gamepad detections) are visible.
+        print: (log: string) => console.log(log),
+        printErr: (log: string) => console.warn(log),
         locateFile: (path: string) => {
           console.log(path);
           switch (path) {
@@ -234,6 +242,15 @@ class XashLoader {
 
     await xash.init();
     return xash;
+  }
+
+  // The engine loads controllermappings.txt from its search path while
+  // initializing the joystick, so it has to exist before xash.main() runs.
+  private _writeGamepadMapping(xash: Xash3D): void {
+    const store = useXashStore();
+    if (store.gamepadEnabled) {
+      writeGamepadMapping(xash, XASH_BASE_DIR);
+    }
   }
 
   public async processFiles(
@@ -332,6 +349,7 @@ class XashLoader {
     ]);
 
     await this.writeExtras(xash, extrasBuffer);
+    this._writeGamepadMapping(xash);
     xash.main();
     return xash;
   }
@@ -349,6 +367,7 @@ class XashLoader {
     ]);
 
     await this.writeExtras(xash, extrasBuffer);
+    this._writeGamepadMapping(xash);
     xash.main();
     return xash;
   }
@@ -439,6 +458,7 @@ class XashLoader {
 
       await this.processZip(zipBuffer, xash);
       await this.writeExtras(xash, extrasBuffer);
+      this._writeGamepadMapping(xash);
       xash.main();
 
       options.onEndLoading?.();
@@ -588,6 +608,11 @@ class XashLoader {
 
     if (options.enableCheats) {
       options.xash.Cmd_ExecuteString('sv_cheats 1');
+    }
+
+    const store = useXashStore();
+    if (store.gamepadEnabled) {
+      applyGamepadPreset(options.xash, store.gamepadPreset);
     }
   }
 
